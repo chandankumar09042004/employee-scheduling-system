@@ -128,6 +128,7 @@ class AiSchedulingServiceUnitTest {
 
         when(aiEngineRestClient.post()).thenReturn(requestBodyUriSpec);
         when(requestBodyUriSpec.uri(anyString())).thenReturn(requestBodySpec);
+        when(requestBodySpec.contentType(any())).thenReturn(requestBodySpec);
         when(requestBodySpec.body(any(Object.class))).thenReturn(requestBodySpec);
         when(requestBodySpec.retrieve()).thenReturn(responseSpec);
         when(responseSpec.body(SchedulingDtos.AiEngineResponse.class)).thenReturn(engineResp);

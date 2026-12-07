@@ -218,6 +218,7 @@ public class AiSchedulingService {
         try {
             aiResp = aiEngineRestClient.post()
                     .uri("/api/v1/schedule/generate")
+                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                     .body(payload)
                     .retrieve()
                     .body(SchedulingDtos.AiEngineResponse.class);
