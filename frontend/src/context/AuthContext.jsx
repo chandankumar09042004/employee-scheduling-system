@@ -6,9 +6,9 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const { showToast } = useToast();
-  const [token, setToken] = useState(() => sessionStorage.getItem('shiftflow_token'));
+  const [token, setToken] = useState(() => localStorage.getItem('shiftflow_token'));
   const [user, setUser] = useState(() => {
-    const raw = sessionStorage.getItem('shiftflow_user');
+    const raw = localStorage.getItem('shiftflow_user');
     try {
       return raw ? JSON.parse(raw) : null;
     } catch {
@@ -19,8 +19,8 @@ export function AuthProvider({ children }) {
   const [liveTick, setLiveTick] = useState(0);
 
   const clearSession = useCallback(() => {
-    sessionStorage.removeItem('shiftflow_token');
-    sessionStorage.removeItem('shiftflow_user');
+    localStorage.removeItem('shiftflow_token');
+    localStorage.removeItem('shiftflow_user');
     setToken(null);
     setUser(null);
   }, []);
@@ -43,9 +43,14 @@ export function AuthProvider({ children }) {
       .me()
       .then((profile) => {
         setUser(profile);
-        sessionStorage.setItem('shiftflow_user', JSON.stringify(profile));
+        localStorage.setItem('shiftflow_user', JSON.stringify(profile));
       })
-      .catch(() => clearSession())
+      .catch((err) => {
+        // Keep persistent 1-year session alive across cold-starts/network blips; only clear on 401/403
+        if (err?.response?.status === 401 || err?.response?.status === 403) {
+          clearSession();
+        }
+      })
       .finally(() => setLoading(false));
   }, [token, clearSession]);
 
@@ -77,20 +82,16 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const res = await authApi.login({ email, password });
-    sessionStorage.setItem('shiftflow_token', res.accessToken);
-    sessionStorage.setItem('shiftflow_user', JSON.stringify(res.user));
+    localStorage.setItem('shiftflow_token', res.accessToken);
+    localStorage.setItem('shiftflow_user', JSON.stringify(res.user));
     setToken(res.accessToken);
     setUser(res.user);
     return res.user;
   };
 
+  // Registration does NOT log in automatically; user must sign in explicitly afterwards
   const register = async (payload) => {
-    const res = await authApi.register(payload);
-    sessionStorage.setItem('shiftflow_token', res.accessToken);
-    sessionStorage.setItem('shiftflow_user', JSON.stringify(res.user));
-    setToken(res.accessToken);
-    setUser(res.user);
-    return res.user;
+    return authApi.register(payload);
   };
 
   const logout = async () => {

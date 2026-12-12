@@ -8,7 +8,7 @@ export const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use((config) => {
-  const token = sessionStorage.getItem('shiftflow_token');
+  const token = localStorage.getItem('shiftflow_token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -21,8 +21,8 @@ apiClient.interceptors.response.use(
     if (error.response?.status === 401) {
       const path = window.location.pathname;
       if (path !== '/login') {
-        sessionStorage.removeItem('shiftflow_token');
-        sessionStorage.removeItem('shiftflow_user');
+        localStorage.removeItem('shiftflow_token');
+        localStorage.removeItem('shiftflow_user');
         window.dispatchEvent(new CustomEvent('shiftflow:session-expired'));
       }
     }

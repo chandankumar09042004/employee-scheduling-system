@@ -31,6 +31,13 @@ public final class AuthDtos {
             UserProfileResponse user
     ) {}
 
+    public record RegisterResponse(
+            String message,
+            String email,
+            String employeeCode,
+            Role role
+    ) {}
+
     public record UserProfileResponse(
             Long userId,
             String email,

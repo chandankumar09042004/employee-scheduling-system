@@ -29,8 +29,8 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    @Operation(summary = "Register a new employee account")
-    public ResponseEntity<AuthDtos.AuthResponse> register(@Valid @RequestBody AuthDtos.RegisterRequest request) {
+    @Operation(summary = "Register a new employee account (requires explicit login afterwards)")
+    public ResponseEntity<AuthDtos.RegisterResponse> register(@Valid @RequestBody AuthDtos.RegisterRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
     }
 

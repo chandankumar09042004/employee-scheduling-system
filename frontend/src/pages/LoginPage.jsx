@@ -48,7 +48,7 @@ export default function LoginPage() {
         showToast('Welcome back to ShiftFlow AI!', 'success');
         navigate('/dashboard');
       } else if (mode === 'register') {
-        await register({
+        const regRes = await register({
           fullName,
           email,
           password,
@@ -56,8 +56,13 @@ export default function LoginPage() {
           departmentId: Number(departmentId),
           designation,
         });
-        showToast('Account created and signed in!', 'success');
-        navigate('/dashboard');
+        showToast(
+          regRes?.message || 'Registration successful! Please sign in with your email and password.',
+          'success',
+          'Account Created'
+        );
+        setPassword('');
+        setMode('login');
       } else if (mode === 'forgot') {
         const res = await authApi.forgotPassword({ email });
         showToast(res.message, 'info', 'Reset Token Generated');

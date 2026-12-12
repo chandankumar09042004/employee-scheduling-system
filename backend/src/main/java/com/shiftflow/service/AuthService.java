@@ -74,7 +74,7 @@ public class AuthService {
     }
 
     @Transactional
-    public AuthDtos.AuthResponse register(AuthDtos.RegisterRequest request) {
+    public AuthDtos.RegisterResponse register(AuthDtos.RegisterRequest request) {
         String email = request.email().trim().toLowerCase();
         if (userRepository.existsByEmailIgnoreCase(email) || employeeRepository.existsByEmailIgnoreCase(email)) {
             throw new ConflictException("An account with this email already exists");
@@ -119,17 +119,12 @@ public class AuthService {
         Employee savedEmp = employeeRepository.save(emp);
         initializeAnnualLeaveBalances(savedEmp, LocalDate.now().getYear());
 
-        UserPrincipal principal = new UserPrincipal(
-                savedUser.getId(),
+        return new AuthDtos.RegisterResponse(
+                "Registration successful. Please sign in with your email and password.",
                 savedUser.getEmail(),
-                savedUser.getPasswordHash(),
-                savedUser.getRole(),
-                true,
-                savedEmp.getId(),
-                dept.getId()
+                savedEmp.getEmployeeCode(),
+                savedUser.getRole()
         );
-        String token = tokenProvider.generateToken(principal);
-        return new AuthDtos.AuthResponse(token, "Bearer", tokenProvider.getExpirationMs(), buildProfile(savedUser));
     }
 
     @Transactional
