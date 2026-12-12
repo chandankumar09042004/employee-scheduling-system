@@ -15,6 +15,7 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState(null);
   const [phoneNumber, setPhoneNumber] = useState('');
   const [shiftPreference, setShiftPreference] = useState('ANY');
+  const [profilePictureUrl, setProfilePictureUrl] = useState('');
   const [availabilities, setAvailabilities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -31,6 +32,7 @@ export default function ProfilePage() {
         setProfile(emp);
         setPhoneNumber(emp.phoneNumber || '');
         setShiftPreference(emp.shiftPreference || 'ANY');
+        setProfilePictureUrl(emp.profilePictureUrl || '');
         const map = {};
         (emp.availabilities || []).forEach((a) => { map[a.dayOfWeek] = a; });
         setAvailabilities(
@@ -51,7 +53,7 @@ export default function ProfilePage() {
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     try {
-      await employeeApi.updateMe({ phoneNumber, shiftPreference, availabilities });
+      await employeeApi.updateMe({ phoneNumber, shiftPreference, profilePictureUrl, availabilities });
       showToast('Profile and availability updated!', 'success');
       loadProfile();
     } catch (err) {
@@ -121,6 +123,17 @@ export default function ProfilePage() {
                     <option value="GENERAL">GENERAL</option>
                   </select>
                 </div>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Profile Picture URL</label>
+                <input
+                  type="url"
+                  className="form-control"
+                  placeholder="https://example.com/avatar.png"
+                  value={profilePictureUrl}
+                  onChange={(e) => setProfilePictureUrl(e.target.value)}
+                />
               </div>
 
               <div>

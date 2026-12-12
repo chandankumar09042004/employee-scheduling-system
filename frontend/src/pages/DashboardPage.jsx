@@ -40,6 +40,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busyAttendance, setBusyAttendance] = useState(false);
+  const [empScheduleTab, setEmpScheduleTab] = useState('upcoming');
 
   const isManagerOrAdmin = user?.role === 'ADMIN' || user?.role === 'MANAGER';
 
@@ -239,7 +240,7 @@ export default function DashboardPage() {
 
           <div className="card">
             <div className="card-header">
-              <h3 className="card-title">Attendance &amp; Night Shift Distribution</h3>
+              <h3 className="card-title">Attendance Analytics (Current Month)</h3>
             </div>
             <div style={{ width: '100%', height: 270 }}>
               <ResponsiveContainer>
@@ -253,6 +254,44 @@ export default function DashboardPage() {
               </ResponsiveContainer>
             </div>
           </div>
+
+          <div className="card">
+            <div className="card-header">
+              <h3 className="card-title">Monthly Shift Type Distribution</h3>
+            </div>
+            <div style={{ width: '100%', height: 270 }}>
+              <ResponsiveContainer>
+                <BarChart data={data.monthlyShiftDistribution}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" />
+                  <XAxis dataKey="label" stroke="var(--text-muted)" fontSize={12} />
+                  <YAxis stroke="var(--text-muted)" fontSize={12} allowDecimals={false} />
+                  <Tooltip />
+                  <Bar dataKey="value" name="Shifts" fill="#8b5cf6" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="card">
+            <div className="card-header">
+              <h3 className="card-title">Night Shift Fairness Distribution</h3>
+            </div>
+            <div style={{ width: '100%', height: 270 }}>
+              {data.nightShiftDistribution?.length === 0 ? (
+                <EmptyState title="No night shifts assigned this month" description="Night shift distribution appears once night shifts are scheduled." />
+              ) : (
+                <ResponsiveContainer>
+                  <BarChart data={data.nightShiftDistribution}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" />
+                    <XAxis dataKey="label" stroke="var(--text-muted)" fontSize={11} />
+                    <YAxis stroke="var(--text-muted)" fontSize={12} allowDecimals={false} />
+                    <Tooltip />
+                    <Bar dataKey="value" name="Night Shifts" fill="#0ea5e9" radius={[6, 6, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+            </div>
+          </div>
         </div>
       </>
     );
@@ -260,6 +299,12 @@ export default function DashboardPage() {
 
   // Personalized Employee Dashboard
   const todaysShift = data.todaysShift;
+  const activeScheduleList =
+    empScheduleTab === 'weekly'
+      ? data.weeklySchedule || []
+      : empScheduleTab === 'monthly'
+        ? data.monthlySchedule || []
+        : data.upcomingShifts || [];
   return (
     <>
       <div className="page-header">
@@ -386,13 +431,28 @@ export default function DashboardPage() {
 
       <div className="card">
         <div className="card-header">
-          <h3 className="card-title">Upcoming Shifts (Next 14 Days)</h3>
-          <button className="btn btn-secondary btn-sm" onClick={() => navigate('/roster')}>
-            Open Full Calendar
-          </button>
+          <div className="tabs" style={{ borderBottom: 'none', paddingBottom: 0 }}>
+            <button className={`tab-btn ${empScheduleTab === 'upcoming' ? 'active' : ''}`} onClick={() => setEmpScheduleTab('upcoming')}>
+              Upcoming Shifts ({data.upcomingShifts?.length || 0})
+            </button>
+            <button className={`tab-btn ${empScheduleTab === 'weekly' ? 'active' : ''}`} onClick={() => setEmpScheduleTab('weekly')}>
+              Weekly Schedule ({data.weeklySchedule?.length || 0})
+            </button>
+            <button className={`tab-btn ${empScheduleTab === 'monthly' ? 'active' : ''}`} onClick={() => setEmpScheduleTab('monthly')}>
+              Monthly Schedule ({data.monthlySchedule?.length || 0})
+            </button>
+          </div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button className="btn btn-secondary btn-sm" onClick={() => navigate('/notifications')}>
+              Notifications ({data.unreadNotificationsCount || 0} unread)
+            </button>
+            <button className="btn btn-secondary btn-sm" onClick={() => navigate('/roster')}>
+              Open Full Calendar
+            </button>
+          </div>
         </div>
-        {data.upcomingShifts?.length === 0 ? (
-          <EmptyState title="No upcoming shifts" description="Once a manager publishes your roster, it will appear here automatically." />
+        {activeScheduleList.length === 0 ? (
+          <EmptyState title="No shifts in this view" description="Once a manager publishes your roster, it will appear here automatically." />
         ) : (
           <div className="table-wrapper">
             <table className="data-table responsive-table">
@@ -407,7 +467,7 @@ export default function DashboardPage() {
                 </tr>
               </thead>
               <tbody>
-                {data.upcomingShifts.map((s) => (
+                {activeScheduleList.map((s) => (
                   <tr key={s.assignmentId || `${s.shiftId}-${s.shiftDate}`}>
                     <td data-label="Date">{s.shiftDate}</td>
                     <td data-label="Shift"><strong>{s.shiftName}</strong></td>

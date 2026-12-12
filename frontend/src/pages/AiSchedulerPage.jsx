@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Cpu, Send, Sparkles } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Cpu, RefreshCw, Send, Sparkles } from 'lucide-react';
 import { departmentApi, getErrorMessage, schedulingApi } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -71,6 +71,27 @@ export default function AiSchedulerPage() {
       } else {
         showToast('AI roster generated! Preview and approve to save to MySQL.', 'success');
       }
+    } catch (err) {
+      showToast(getErrorMessage(err), 'error');
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const handleRegenerate = async () => {
+    if (!selectedPeriod) return;
+    setGenerating(true);
+    try {
+      const res = await schedulingApi.generate({
+        periodName: `${selectedPeriod.name} (Regenerated)`,
+        departmentId: selectedPeriod.departmentId || null,
+        startDate: selectedPeriod.startDate,
+        endDate: selectedPeriod.endDate,
+        timeLimitSeconds: 10.0,
+      });
+      setSelectedPeriod(res);
+      setPeriods((prev) => [res, ...prev]);
+      showToast('AI roster regenerated!', 'success');
     } catch (err) {
       showToast(getErrorMessage(err), 'error');
     } finally {
@@ -222,6 +243,11 @@ export default function AiSchedulerPage() {
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    {selectedPeriod.status !== 'PUBLISHED' && (
+                      <button className="btn btn-secondary" disabled={generating || acting} onClick={handleRegenerate}>
+                        <RefreshCw size={16} /> Regenerate
+                      </button>
+                    )}
                     {selectedPeriod.status === 'PENDING_APPROVAL' && (
                       <button className="btn btn-success" disabled={acting} onClick={handleApprove}>
                         <CheckCircle2 size={16} /> Approve &amp; Save

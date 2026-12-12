@@ -1,0 +1,89 @@
+{
+  "info": {
+    "name": "ShiftFlow AI - Employee Shift Scheduling API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Complete REST API collection for ShiftFlow AI (Spring Boot 3 + Python OR-Tools + MySQL 8)"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth - Login (Admin)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@shiftflow.ai\",\n  \"password\": \"Admin@12345\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Auth - Register Employee",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"New Staff Member\",\n  \"email\": \"new.staff@shiftflow.ai\",\n  \"password\": \"Employee@123\",\n  \"departmentId\": 1,\n  \"designation\": \"Operations Engineer\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Dashboard - Admin/Manager",
+      "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/admin" }
+    },
+    {
+      "name": "Dashboard - Employee",
+      "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/employee" }
+    },
+    {
+      "name": "Employees - Search & Filter",
+      "request": { "method": "GET", "url": "{{baseUrl}}/employees?page=0&size=20" }
+    },
+    {
+      "name": "Shifts - List",
+      "request": { "method": "GET", "url": "{{baseUrl}}/shifts" }
+    },
+    {
+      "name": "AI Scheduling - Generate Roster",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/scheduling/generate",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"periodName\": \"API Test AI Roster\",\n  \"departmentId\": 1,\n  \"startDate\": \"2026-12-14\",\n  \"endDate\": \"2026-12-20\",\n  \"timeLimitSeconds\": 10.0\n}"
+        }
+      }
+    },
+    {
+      "name": "AI Scheduling - Roster",
+      "request": { "method": "GET", "url": "{{baseUrl}}/scheduling/roster" }
+    },
+    {
+      "name": "Leaves - My Leaves",
+      "request": { "method": "GET", "url": "{{baseUrl}}/leaves/my" }
+    },
+    {
+      "name": "Shift Swaps - List",
+      "request": { "method": "GET", "url": "{{baseUrl}}/shift-swaps" }
+    },
+    {
+      "name": "Attendance - My History",
+      "request": { "method": "GET", "url": "{{baseUrl}}/attendance/my" }
+    },
+    {
+      "name": "Notifications - List",
+      "request": { "method": "GET", "url": "{{baseUrl}}/notifications" }
+    }
+  ]
+}
